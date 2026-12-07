@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>District Level Enquiry &amp; Forensic Audit Dashboard – Dhanalakshmi SLF, Khammam</title>
+
+<!-- Optional CDNs. The app is fully functional without them: core layout lives in the <style> block below,
+     and the chart falls back to a built-in renderer if Chart.js cannot load (e.g. offline). -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+:root{--navy:#0b2447;--navy2:#19376d;--ink:#0f172a;--mut:#475569;--line:#b6c2d1;--bg:#eaeff5;--red:#b91c1c;--amb:#92400e;--grn:#166534;--blu:#1d4ed8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);font-size:15px;line-height:1.45}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1400px;margin:0 auto;padding:0 16px}
+.hdr{background:var(--navy);color:#fff;border-bottom:4px solid #f59e0b}
+.hdr h1{margin:0;font-size:1.25rem;font-weight:800;line-height:1.25}
+.hdr .sub{font-size:.85rem;color:#dbe6f7;margin-top:4px}
+.hdr .refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pill{background:#ffffff1f;border:1px solid #ffffff40;border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600}
+.tabs{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:2px solid var(--line);position:sticky;top:0;z-index:20}
+.tab{padding:12px 16px;border:0;background:none;font-weight:700;color:var(--mut);cursor:pointer;white-space:nowrap;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tab:hover{color:var(--navy)}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy);background:#f1f5fb}
+.tab-panel{display:none;padding:18px 0 40px}
+.tab-panel.active{display:block}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.card h2{margin:0 0 10px;font-size:1.05rem;font-weight:800;color:var(--navy)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row.sb{justify-content:space-between}
+.grow{flex:1 1 auto}
+.grid6{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:6px;border:1px solid var(--navy);background:var(--navy);color:#fff;font-weight:700;cursor:pointer;font-size:.9rem}
+.btn:hover{background:var(--navy2)}
+.btn.sec{background:#fff;color:var(--navy)}
+.btn.sec:hover{background:#eef3fa}
+.btn.red{background:#fff;color:var(--red);border-color:var(--red)}
+.btn.red:hover{background:#fef2f2}
+.btn.sm{padding:3px 9px;font-size:.78rem}
+.btn:focus-visible,.tab:focus-visible,.inp:focus-visible{outline:3px solid #f59e0b;outline-offset:1px}
+.kpi{border-left:6px solid var(--navy);background:#fff;border-radius:8px;padding:12px 14px;border:1px solid var(--line);border-left-width:6px}
+.kpi .l{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:var(--mut)}
+.kpi .v{font-size:1.55rem;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:.8rem;color:var(--mut)}
+.kpi.k1{border-left-color:#1e3a8a}.kpi.k2{border-left-color:#b45309}.kpi.k3{border-left-color:#0f766e}.kpi.k4{border-left-color:#7c3aed}.kpi.k5{border-left-color:#475569}
+.kpi.grand{border-left-color:var(--red);background:#fff5f5}.kpi.grand .v{color:var(--red)}
+.cd{display:flex;gap:8px}
+.cd div{background:var(--navy);color:#fff;border-radius:6px;padding:6px 10px;text-align:center;min-width:64px}
+.cd b{display:block;font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.cd span{font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;color:#cbd9ef}
+.cd.urgent div{background:var(--red)}
+.bar{height:12px;background:#dbe3ee;border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--navy)}
+.tw{overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff;max-height:70vh}
+table.tbl{border-collapse:collapse;width:100%;font-size:.85rem}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;vertical-align:top;text-align:left}
+.tbl th{background:#e3eaf4;color:var(--navy);font-weight:800;position:sticky;top:0;z-index:1;white-space:nowrap}
+.tbl td.n,.tbl th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tfoot td{background:#f1f5fb;font-weight:800}
+.tbl tr.flag td{background:#fff1f1}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:.74rem;font-weight:700;border:1px solid;white-space:nowrap}
+.b-ok{color:var(--grn);background:#ecfdf3;border-color:#86efac}
+.b-bad{color:var(--red);background:#fef2f2;border-color:#fca5a5}
+.b-warn{color:var(--amb);background:#fffbeb;border-color:#fcd34d}
+.b-neu{color:#334155;background:#f1f5f9;border-color:#cbd5e1}
+.b-sample{color:#6d28d9;background:#f5f3ff;border-color:#c4b5fd}
+.neg{color:var(--red);font-weight:700}
+.inp{width:100%;padding:7px 9px;border:1.5px solid #7b8aa0;border-radius:6px;background:#fff}
+textarea.inp{resize:vertical}
+.note{font-size:.8rem;color:var(--mut)}
+.warn{background:#fffbeb;border:1px solid #fcd34d;color:#78350f;border-radius:6px;padding:8px 12px;font-size:.85rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.dep{border:1px solid var(--line);border-radius:8px;background:#fff;padding:12px 14px}
+.dep p{margin:6px 0 0;white-space:pre-wrap}
+/* modal */
+#modal{position:fixed;inset:0;background:#0f172acc;display:none;align-items:flex-start;justify-content:center;padding:16px;overflow:auto;z-index:50}
+#modal.open{display:flex}
+.mbox{background:#fff;border-radius:10px;width:100%;max-width:900px;margin:auto;border:2px solid var(--navy)}
+.mh{background:var(--navy);color:#fff;padding:12px 16px;font-weight:800;border-radius:8px 8px 0 0;display:flex;justify-content:space-between;align-items:center}
+.mb{padding:14px 16px}
+.mf{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;background:#f8fafc;border-radius:0 0 8px 8px}
+.fgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 12px}
+.fgrid label.f{display:block;font-size:.8rem;font-weight:700;color:#1e293b}
+.fgrid label.f .inp{margin-top:3px;font-weight:400}
+.sec{grid-column:1/-1;font-weight:800;color:var(--navy);border-bottom:2px solid var(--navy);padding-top:6px;font-size:.9rem}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:.88rem;font-weight:600;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#f8fafc}
+.chk input{margin-top:3px;width:16px;height:16px}
+.prev{grid-column:1/-1;background:#f1f5fb;border:1px dashed #64748b;border-radius:6px;padding:8px 12px;font-size:.88rem}
+.err{color:var(--red);font-weight:700;font-size:.85rem;grid-column:1/-1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 18px;border-radius:8px;z-index:90;display:none;font-weight:600;max-width:90vw}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}.fgrid>*{grid-column:auto!important}.hdr h1{font-size:1.05rem}}
+
+/* ---------- Official report sheet ---------- */
+.report-sheet{background:#fff;color:#000;max-width:210mm;margin:0 auto;padding:16mm 15mm;border:1px solid var(--line);box-shadow:0 2px 12px #0002;font-family:"Times New Roman","Noto Serif",Georgia,serif;font-size:12pt;line-height:1.4}
+.report-sheet h3{font-size:12.5pt;margin:16px 0 6px;text-transform:uppercase}
+.report-sheet p{margin:6px 0;text-align:justify}
+.rh{text-align:center}
+.rh .g{font-size:15pt;font-weight:700;letter-spacing:.04em}
+.rh .o{font-size:12.5pt;font-weight:700}
+.rh .l{border-top:3px double #000;margin:8px 0}
+.rtbl{border-collapse:collapse;width:100%;font-size:10pt;margin:6px 0 10px}
+.rtbl th,.rtbl td{border:1px solid #000;padding:3px 5px;vertical-align:top;text-align:left}
+.rtbl th{background:#e5e7eb;text-align:center}
+.rtbl td.n{text-align:right;white-space:nowrap}
+.rtbl tr{page-break-inside:avoid}
+.rtbl tfoot td{font-weight:700;background:#f3f4f6}
+.sigs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:46px;page-break-inside:avoid}
+.sigs div{text-align:center;font-size:10pt;border-top:1px solid #000;padding-top:4px}
+.draft{text-align:center;font-weight:700;border:2px solid #000;display:inline-block;padding:2px 12px;font-size:10pt}
+.annex{page-break-before:always}
+@page{size:A4;margin:14mm}
+@media print{
+ body{background:#fff;font-size:12pt}
+ .no-print,#toast,#modal{display:none!important}
+ .tab-panel{display:none!important}
+ #tab-report{display:block!important;padding:0}
+ .report-sheet{border:0;box-shadow:none;padding:0;max-width:none;margin:0}
+ .rtbl th,.rtbl td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="hdr no-print">
+  <div class="wrap" style="padding-top:14px;padding-bottom:12px">
+    <h1>District Level Enquiry &amp; Forensic Audit Dashboard – Dhanalakshmi SLF (17th Division, Srinivas Nagar, Khammam)</h1>
+    <div class="sub">Enquiry Committee: PD MEPMA · Lead District Manager · RM Streenidhi · Local Fund Auditor</div>
+    <div class="refs">
+      <span class="pill">ACLB Proceedings No. OSD/129/2026</span>
+      <span class="pill">Prajavani ID: DKHAM07122600072</span>
+      <span class="pill">Report due: 22-Dec-2026</span>
+      <span class="pill" id="storeState">Saved locally</span>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs no-print" role="tablist" aria-label="Modules">
+  <div class="wrap row" style="flex-wrap:nowrap;gap:4px">
+    <button class="tab active" role="tab" data-tab="dash">1 · Executive KPI Dashboard</button>
+    <button class="tab" role="tab" data-tab="shg">2 · SHG 3-Way Reconciliation</button>
+    <button class="tab" role="tab" data-tab="vch">3 · Voucher &amp; Signature Log</button>
+    <button class="tab" role="tab" data-tab="dep">4 · Witness Depositions</button>
+    <button class="tab" role="tab" data-tab="report">5 · Enquiry Report &amp; Annexures</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ 1. DASHBOARD ============ -->
+<section id="tab-dash" class="tab-panel active" role="tabpanel">
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="card">
+      <h2>Countdown to ACLB submission – 22-Dec-2026</h2>
+      <div class="cd" id="countdown" aria-live="off"></div>
+      <div class="note" style="margin-top:8px" id="cdNote"></div>
+    </div>
+    <div class="card">
+      <h2>Audit progress</h2>
+      <div class="row sb"><b id="progTxt"></b><span class="note" id="progPct"></span></div>
+      <div class="bar" style="margin-top:6px"><i id="progBar" style="width:0"></i></div>
+      <div class="note" style="margin-top:8px" id="progNote"></div>
+    </div>
+  </div>
+
+  <div class="grid6" id="kpis" style="margin-bottom:12px"></div>
+
+  <div class="card" style="margin-bottom:12px">
+    <h2>Discrepancy breakdown by SHG</h2>
+    <div id="chartBox" style="position:relative;min-height:120px"></div>
+    <div class="note" style="margin-top:6px">Stacked per SHG: Savings gap, Bank-loan diversion, Streenidhi shortfall + excess fees, Unpaid insurance. Only SHGs with a recorded discrepancy are plotted.</div>
+  </div>
+
+  <div class="grid6" id="strip"></div>
+  <p class="note" style="margin-top:12px">Method: Savings gap = Savings collected − Bank CBS balance; Loan diversion = Sanctioned − Actual member receipt; Streenidhi = (Disbursed − Remitted to members) + excess fee members × fee; Insurance = claim amount where status is not Paid / N/A. Only positive shortfalls are counted (a surplus on one line never offsets a shortfall elsewhere). Withdrawal vouchers (Module 3) are evidence and are <b>not</b> added to the Grand Total, to avoid double counting.</p>
+</section>
+
+<!-- ============ 2. SHG TRACKER ============ -->
+<section id="tab-shg" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <div class="row sb" style="margin-bottom:10px">
+      <h2 style="margin:0">SHG 3-Way Reconciliation Tracker <span class="note" id="shgCount"></span></h2>
+      <div class="row">
+        <input class="inp" id="shgSearch" placeholder="Search SHG / A/c…" style="width:200px" aria-label="Search SHGs">
+        <button class="btn" id="btnAddShg">+ Add SHG</button>
+        <button class="btn sec" id="btnSeed" title="Add blank numbered rows until 26 SHGs are listed">Add blank slots to 26</button>
+        <button class="btn red" id="btnClearSample">Clear sample entries</button>
+      </div>
+    </div>
+    <div class="warn" id="sampleWarn" style="margin-bottom:10px">Entries tagged <b>SAMPLE</b> carry illustrative figures only, to show how the tracker works. Overwrite them with verified figures from the SHG books, Bank CBS and member confirmations (or clear them) before using any total in a report.</div>
+    <div class="tw"><table class="tbl" id="shgTbl"></table></div>
+  </div>
+</section>
+
+<!-- ============ 3. VOUCHERS ============ -->
+<section id="tab-vch" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <div class="row sb" style="margin-bottom:10px">
+      <h2 style="margin:0">Bank Voucher &amp; Signature Verification Log</h2>
+      <button class="btn" id="btnAddV">+ Log withdrawal</button>
+    </div>
+    <div class="chips" id="vSummary" style="margin-bottom:10px"></div>
+    <div class="tw"><table class="tbl" id="vTbl"></table></div>
+    <p class="note">A row is highlighted when the resolution-book match is <i>No / Tampered</i> or the leader signature is <i>Signed Blank / Suspected Forgery</i>. “Pending” means not yet verified – it is neither a clearance nor an adverse finding.</p>
+  </div>
+</section>
+
+<!-- ============ 4. DEPOSITIONS ============ -->
+<section id="tab-dep" class="tab-panel" role="tabpanel">
+  <div class="card">
+    <div class="row sb" style="margin-bottom:10px">
+      <h2 style="margin:0">Witness &amp; Stakeholder Deposition Recorder</h2>
+      <div class="row">
+        <select class="inp" id="depFilter" style="width:auto" aria-label="Filter by category"></select>
+        <button class="btn" id="btnAddD">+ Record statement</button>
+      </div>
+    </div>
+    <div class="chips" id="dSummary" style="margin-bottom:10px"></div>
+    <div id="depList" style="display:grid;gap:10px"></div>
+  </div>
+</section>
+
+<!-- ============ 5. REPORT ============ -->
+<section id="tab-report" class="tab-panel" role="tabpanel">
+  <div class="card no-print" style="margin-bottom:12px">
+    <div class="row sb">
+      <h2 style="margin:0">Report generator</h2>
+      <div class="row">
+        <button class="btn" id="btnCsv">Export to CSV (Excel)</button>
+        <button class="btn sec" id="btnJson">Backup JSON</button>
+        <button class="btn sec" id="btnRestore">Restore JSON…</button>
+        <button class="btn" id="btnPrint" style="background:#166534;border-color:#166534">Print / Save as PDF</button>
+        <input type="file" id="fileRestore" accept="application/json,.json" hidden>
+      </div>
+    </div>
+    <p class="note" style="margin:8px 0 0">The report below rebuilds automatically from Modules 1–4. In the print dialog choose <b>Save as PDF</b>, A4, and turn off “Headers and footers”.</p>
+    <details style="margin-top:10px">
+      <summary style="cursor:pointer;font-weight:800;color:var(--navy)">Report settings – committee names, narrative, Terms of Reference</summary>
+      <div class="fgrid" style="margin-top:10px">
+        <label class="f">PD, MEPMA – name<input class="inp" data-meta="n_pd"></label>
+        <label class="f">Lead District Manager – name<input class="inp" data-meta="n_ldm"></label>
+        <label class="f">RM, Streenidhi – name<input class="inp" data-meta="n_rm"></label>
+        <label class="f">Local Fund Auditor – name<input class="inp" data-meta="n_lfa"></label>
+        <label class="f">Report date<input class="inp" type="date" data-meta="reportDate"></label>
+        <label class="f">Place<input class="inp" data-meta="place"></label>
+        <label class="chk" style="grid-column:span 2"><input type="checkbox" data-meta="draft"> Mark as “DRAFT – subject to Committee approval”</label>
+        <label class="f" style="grid-column:1/-1">Background / introduction<textarea class="inp" rows="4" data-meta="background"></textarea></label>
+        <label class="f" style="grid-column:1/-1">Recommendations<textarea class="inp" rows="5" data-meta="recommendations"></textarea></label>
+        <div class="sec">Terms of Reference – edit the wording to match the ACLB proceedings exactly</div>
+        <div id="torEd" style="grid-column:1/-1;display:grid;gap:8px"></div>
+      </div>
+    </details>
+  </div>
+  <div class="report-sheet" id="reportSheet"></div>
+</section>
+
+</main>
+
+<!-- generic modal -->
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+  <div class="mbox">
+    <div class="mh"><span id="mTitle"></span><button class="btn sec sm" id="mClose" aria-label="Close">✕</button></div>
+    <form id="mForm" novalidate><div class="mb"><div class="fgrid" id="mBody"></div></div>
+      <div class="mf"><button type="button" class="btn sec" id="mCancel">Cancel</button><button type="submit" class="btn">Save</button></div>
+    </form>
+  </div>
+</div>
+<datalist id="dlNames"><option>N. Swathi</option><option>Rajeshwari</option><option>Ch. Venkatamma</option><option>Smt. Seelam Samrajyam (RP)</option><option>Draupathi (CO)</option><option>Upender Naik (Bank Officer)</option></datalist>
+<div id="toast" role="status"></div>
+
+<script>
+'use strict';
+/* =====================  helpers  ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nl2br = s => esc(s).replace(/\n/g, '<br>');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nn = v => { const n = parseFloat(v); return isFinite(n) && n > 0 ? n : 0; };
+const inr = n => { n = Number(n) || 0; return (n < 0 ? '−' : '') + '₹ ' + Math.abs(n).toLocaleString('en-IN', {maximumFractionDigits: 2}); };
+const compact = n => { const a = Math.abs(n); if (a >= 1e7) return (n / 1e7).toFixed(2) + ' Cr'; if (a >= 1e5) return (n / 1e5).toFixed(2) + ' Lakh'; return ''; };
+const fmtDate = iso => { if (!iso) return '—'; const p = String(iso).split('-'); return p.length === 3 ? `${p[2]}-${p[1]}-${p[0]}` : esc(iso); };
+const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function words(n) {
+  n = Math.round(n); if (!n) return 'Zero';
+  const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+  const two = x => x < 20 ? a[x] : b[Math.floor(x / 10)] + (x % 10 ? ' ' + a[x % 10] : '');
+  const three = x => (x >= 100 ? a[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') + (x % 100 ? two(x % 100) : '');
+  const out = []; const cr = Math.floor(n / 1e7); n %= 1e7; const lk = Math.floor(n / 1e5); n %= 1e5; const th = Math.floor(n / 1e3); n %= 1e3;
+  if (cr) out.push(three(cr) + ' Crore'); if (lk) out.push(two(lk) + ' Lakh'); if (th) out.push(two(th) + ' Thousand'); if (n) out.push(three(n));
+  return out.join(' ');
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast._t); toast._t = setTimeout(() => t.style.display = 'none', 3200); }
+function download(name, text, mime) {
+  const blob = new Blob([text], {type: mime}); const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+}
+const badge = (t, c) => `<span class="badge b-${c}">${esc(t)}</span>`;
+
+/* =====================  constants  ===================== */
+const KEY = 'khammam_dslf_enquiry_v1';
+const DEADLINE = new Date('2026-12-22T23:59:59+05:30');
+const TOTAL_SHG = 26;
+const CUST = ['', 'With RP', 'Seized', 'Returned']; // '' = not yet recorded
+const INS = ['Pending', 'Paid', 'Rejected', 'Claim Not Filed', 'N/A'];
+const INS_CLEAR = ['Paid', 'N/A'];
+const RES_MATCH = ['Pending', 'Yes', 'No', 'Tampered'];
+const SIG = ['Pending', 'Verified Genuine', 'Signed Blank', 'Suspected Forgery'];
+const MODE = ['Cash', 'Direct Member Transfer', 'Mixed / Unclear'];
+const CATS = ['Complainant', 'Group Leader / SHG Member', 'Resource Person (RP)', 'Community Organizer (CO)', 'Bank Officer', 'Other Witness'];
+const RESP = ['Under examination', 'Responsibility fixed', 'Not established'];
+const TOR_STATUS = ['Pending', 'Partly complied', 'Complied'];
+
+/* =====================  state  ===================== */
+function defaultState() {
+  return {
+    v: 1,
+    meta: {
+      n_pd: '', n_ldm: '', n_rm: '', n_lfa: '', reportDate: todayISO(), place: 'Khammam', draft: true,
+      background: 'Pursuant to ACLB Proceedings No. OSD/129/2026, a District Level Enquiry Committee comprising the Project Director (MEPMA), the Lead District Manager, the Regional Manager (Streenidhi) and the Local Fund Auditor was constituted to enquire into the complaint registered under Prajavani ID DKHAM07122600072 concerning alleged irregularities in 26 Self Help Groups of the Dhanalakshmi Slum Level Federation, 17th Division, Srinivas Nagar, Khammam. The complaint relates to savings, bank loans, Streenidhi disbursement and fees, insurance claims and bank withdrawals in the said SHGs.',
+      recommendations: '1. Recovery of the amounts finally established against each SHG / person, as set out in Annexure I and Annexure IV, in accordance with the law.\n2. Immediate return of passbooks, resolution books and seals to the respective SHG leaders and members, against acknowledgement.\n3. Referral of withdrawals with adverse signature / resolution findings (Annexure II) for further investigation by the competent authority.\n4. Settlement of eligible insurance claims that remain unpaid.\n5. Protection of complainants and witnesses against intimidation or retaliatory action.\n6. Strengthening of periodic bank-reconciliation and supervision of SHG records.\n\n[Committee to finalise this section on the basis of the evidence recorded.]'
+    },
+    tor: [
+      ['Reconcile savings collected by members with the balance in Bank CBS for all 26 SHGs (3-way reconciliation).'],
+      ['Verify bank loans sanctioned against the amounts actually received by members.'],
+      ['Verify Streenidhi disbursement, remittance and any excess fee (₹2,000) collected from members.'],
+      ['Verify insurance claims and their settlement status.'],
+      ['Scrutinise withdrawals – vouchers / cheques, resolution-book entries and leader signatures.'],
+      ['Verify custody of passbooks, resolution books and seals.'],
+      ['Record statements of complainants, group leaders, the RP, the CO and the Bank Officer.'],
+      ['Fix person-wise responsibility and recommend recovery / further action.'],
+      ['Submit the final report to the ACLB by 22-12-2026.']
+    ].map(x => ({text: x[0], status: 'Pending', remark: ''})),
+    shgs: [
+      {id: uid(), sample: true, name: 'Sri Durga Bhavani SHG', acc: 'SAMPLE-0001', members: 10, savingsCollected: 240000, cbsBalance: 185000, loanSanctioned: 500000, memberReceipt: 350000, srDisbursed: 100000, srRemitted: 80000, feeMembers: 4, feeRate: 2000, insuranceStatus: 'Pending', insuranceAmount: 50000, custPassbook: 'With RP', custResolution: 'With RP', custSeal: 'With RP', audited: false, remarks: 'Sample entry – figures illustrative.'},
+      {id: uid(), sample: true, name: 'Sri Kanakadurga SHG', acc: 'SAMPLE-0002', members: 12, savingsCollected: 310000, cbsBalance: 310000, loanSanctioned: 600000, memberReceipt: 600000, srDisbursed: 120000, srRemitted: 120000, feeMembers: 0, feeRate: 2000, insuranceStatus: 'Paid', insuranceAmount: 0, custPassbook: 'Seized', custResolution: 'Seized', custSeal: 'Returned', audited: true, remarks: 'Sample entry – figures illustrative.'}
+    ],
+    vouchers: [
+      {id: uid(), sample: true, date: '2025-04-18', shg: 'Sri Durga Bhavani SHG', resNo: '306', voucherNo: '', amount: 150000, resMatch: 'Pending', sigStatus: 'Pending', mode: 'Mixed / Unclear', officer: '', observation: 'Resolution No. 306 dated 18-04-2025 – withdrawal of ₹1,50,000 flagged for verification against the Resolution Book, signed voucher and CBS statement. (Sample entry.)'}
+    ],
+    deps: [],
+    matrix: [
+      {id: uid(), person: 'Smt. Seelam Samrajyam', role: 'Resource Person (RP)', matchCat: 'Resource Person (RP)', basis: '', amount: 0, status: 'Under examination', remarks: ''},
+      {id: uid(), person: 'Draupathi', role: 'Community Organizer (CO)', matchCat: 'Community Organizer (CO)', basis: '', amount: 0, status: 'Under examination', remarks: ''},
+      {id: uid(), person: 'Upender Naik', role: 'Bank Officer', matchCat: 'Bank Officer', basis: '', amount: 0, status: 'Under examination', remarks: ''},
+      {id: uid(), person: 'Group Leaders (SHG-wise)', role: 'SHG Group Leaders', matchCat: 'Group Leader / SHG Member', basis: '', amount: 0, status: 'Under examination', remarks: ''}
+    ]
+  };
+}
+let state = load();
+function load() {
+  const d = defaultState();
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return d;
+    return normalise(JSON.parse(raw), d);
+  } catch (e) { return d; }
+}
+function normalise(s, d = defaultState()) {
+  if (!s || typeof s !== 'object') return d;
+  const arr = (x, f) => Array.isArray(x) ? x : f;
+  return {
+    v: 1,
+    meta: Object.assign({}, d.meta, s.meta || {}),
+    tor: arr(s.tor, d.tor).filter(t => t && typeof t === 'object'),
+    shgs: arr(s.shgs, d.shgs).filter(x => x && typeof x === 'object'),
+    vouchers: arr(s.vouchers, d.vouchers).filter(x => x && typeof x === 'object'),
+    deps: arr(s.deps, d.deps).filter(x => x && typeof x === 'object'),
+    matrix: arr(s.matrix, d.matrix).filter(x => x && typeof x === 'object')
+  };
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); $('#storeState').textContent = 'Saved locally ' + new Date().toLocaleTimeString('en-IN', {hour: '2-digit', minute: '2-digit'}); }
+  catch (e) { $('#storeState').textContent = 'Not saved – use Backup JSON'; toast('Browser storage unavailable – use “Backup JSON” to keep your work.'); }
+}
+function commit() { save(); renderAll(); }
+
+/* =====================  calculations  ===================== */
+function calc(s) {
+  const savingsGap = nn0(s.savingsCollected) - nn0(s.cbsBalance);
+  const loanGap = nn0(s.loanSanctioned) - nn0(s.memberReceipt);
+  const srGap = nn0(s.srDisbursed) - nn0(s.srRemitted);
+  const fees = nn0(s.feeMembers) * nn0(s.feeRate);
+  const sav = Math.max(0, savingsGap), loan = Math.max(0, loanGap), srShort = Math.max(0, srGap);
+  const sr = srShort + fees;
+  const ins = INS_CLEAR.includes(s.insuranceStatus) ? 0 : nn0(s.insuranceAmount);
+  return {savingsGap, loanGap, srGap, srShort, fees, sav, loan, sr, ins, total: sav + loan + sr + ins};
+}
+function nn0(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
+function totals() {
+  const t = {audited: 0, sav: 0, loan: 0, sr: 0, ins: 0, grand: 0, rpCust: 0};
+  state.shgs.forEach(s => {
+    const c = calc(s); if (s.audited) t.audited++;
+    t.sav += c.sav; t.loan += c.loan; t.sr += c.sr; t.ins += c.ins; t.grand += c.total;
+    [s.custPassbook, s.custResolution, s.custSeal].forEach(x => { if (x === 'With RP') t.rpCust++; });
+  });
+  return t;
+}
+const vFlag = v => ['No', 'Tampered'].includes(v.resMatch) || ['Signed Blank', 'Suspected Forgery'].includes(v.sigStatus);
+function vStats() {
+  const fl = state.vouchers.filter(vFlag);
+  return {n: state.vouchers.length, amt: state.vouchers.reduce((a, v) => a + nn0(v.amount), 0), flagged: fl.length, flaggedAmt: fl.reduce((a, v) => a + nn0(v.amount), 0), pending: state.vouchers.filter(v => v.resMatch === 'Pending' || v.sigStatus === 'Pending').length};
+}
+function dStats() {
+  const d = state.deps;
+  return {n: d.length, repud: d.filter(x => x.repudiates).length, calls: d.filter(x => x.lateCalls).length, threats: d.filter(x => x.threats).length, evid: d.filter(x => x.evidence).length};
+}
+
+/* =====================  generic modal form  ===================== */
+let formCfg = null;
+function shgOptions(cur) {
+  const o = state.shgs.map(s => s.name).filter(Boolean);
+  if (cur && !o.includes(cur)) o.unshift(cur);
+  return ['', ...o, 'General / Multiple SHGs'];
+}
+function openForm(cfg) {
+  formCfg = cfg; const v = cfg.values || {};
+  $('#mTitle').textContent = cfg.title;
+  let h = '';
+  cfg.fields.forEach(f => {
+    if (f.t === 'section') { h += `<div class="sec">${esc(f.l)}</div>`; return; }
+    const val = v[f.k] ?? f.d ?? '';
+    const sp = f.span ? ` style="grid-column:span ${f.span}"` : '';
+    let inp = '';
+    if (f.t === 'select') inp = `<select class="inp" name="${f.k}">${f.o.map(o => `<option value="${esc(o)}" ${o === val ? 'selected' : ''}>${esc(o) || '— select —'}</option>`).join('')}</select>`;
+    else if (f.t === 'textarea') inp = `<textarea class="inp" name="${f.k}" rows="${f.rows || 3}" maxlength="4000">${esc(val)}</textarea>`;
+    else if (f.t === 'checkbox') { h += `<label class="chk"${sp}><input type="checkbox" name="${f.k}" ${val ? 'checked' : ''}><span>${esc(f.l)}</span></label>`; return; }
+    else if (f.t === 'number') inp = `<input class="inp" type="number" min="0" step="any" inputmode="decimal" name="${f.k}" value="${val === '' ? '' : esc(val)}">`;
+    else inp = `<input class="inp" type="${f.t || 'text'}" name="${f.k}" value="${esc(val)}" maxlength="300" ${f.list ? `list="${f.list}"` : ''}>`;
+    h += `<label class="f"${sp}>${esc(f.l)}${f.req ? ' *' : ''}${inp}</label>`;
+  });
+  h += '<div class="prev" id="mPrev" hidden></div><div class="err" id="mErr" hidden></div>';
+  $('#mBody').innerHTML = h;
+  $('#modal').classList.add('open'); document.body.style.overflow = 'hidden';
+  updPrev();
+  const first = $('#mBody input:not([type=checkbox]),#mBody select'); if (first) first.focus();
+}
+function readForm() {
+  const o = {}; const el = $('#mForm').elements;
+  formCfg.fields.forEach(f => {
+    if (f.t === 'section') return; const e = el[f.k];
+    o[f.k] = f.t === 'checkbox' ? e.checked : f.t === 'number' ? nn(e.value) : e.value.trim();
+  });
+  return o;
+}
+function updPrev() { if (!formCfg || !formCfg.preview) return; const p = $('#mPrev'); p.hidden = false; p.innerHTML = formCfg.preview(readForm()); }
+function closeForm() { $('#modal').classList.remove('open'); document.body.style.overflow = ''; formCfg = null; }
+$('#mForm').addEventListener('input', updPrev);
+$('#mForm').addEventListener('change', updPrev);
+$('#mForm').addEventListener('submit', e => {
+  e.preventDefault(); const o = readForm(); const err = $('#mErr');
+  const miss = formCfg.fields.filter(f => f.req && (f.t === 'number' ? !o[f.k] : !o[f.k]));
+  if (miss.length) { err.hidden = false; err.textContent = 'Please fill: ' + miss.map(f => f.l).join(', '); return; }
+  const bad = formCfg.validate && formCfg.validate(o); if (bad) { err.hidden = false; err.textContent = bad; return; }
+  const cb = formCfg.onSave; closeForm(); cb(o);
+});
+$('#mClose').onclick = $('#mCancel').onclick = closeForm;
+$('#modal').addEventListener('mousedown', e => { if (e.target.id === 'modal') closeForm(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && formCfg) closeForm(); });
+
+/* =====================  SHG module  ===================== */
+function shgFields() {
+  const N = (k, l) => ({k, l, t: 'number'});
+  return [
+    {t: 'section', l: 'Identification'},
+    {k: 'name', l: 'SHG Name', req: 1, span: 2}, {k: 'acc', l: 'Bank A/c No.'}, N('members', 'Member Count'),
+    {t: 'section', l: 'A · Savings – SHG books vs Bank CBS'},
+    N('savingsCollected', 'Savings Collected from members (₹)'), N('cbsBalance', 'Bank CBS Balance (₹)'),
+    {t: 'section', l: 'B · Bank loan – Sanctioned vs actually received by members'},
+    N('loanSanctioned', 'Bank Loan Sanctioned (₹)'), N('memberReceipt', 'Actual Member Receipt (₹)'),
+    {t: 'section', l: 'C · Streenidhi'},
+    N('srDisbursed', 'Streenidhi Disbursed (₹)'), N('srRemitted', 'Remitted to members (₹)'), N('feeMembers', 'Members charged excess fee'), {k: 'feeRate', l: 'Excess fee per member (₹)', t: 'number', d: 2000},
+    {t: 'section', l: 'D · Insurance'},
+    {k: 'insuranceStatus', l: 'Insurance Claim Status', t: 'select', o: INS}, N('insuranceAmount', 'Claim amount (₹)'),
+    {t: 'section', l: 'E · Custody'},
+    {k: 'custPassbook', l: 'Passbook', t: 'select', o: CUST}, {k: 'custResolution', l: 'Resolution Book', t: 'select', o: CUST}, {k: 'custSeal', l: 'Seal', t: 'select', o: CUST},
+    {k: 'remarks', l: 'Remarks', t: 'textarea', span: 4},
+    {k: 'audited', l: 'Audit of this SHG is complete', t: 'checkbox', span: 2}
+  ];
+}
+function shgPreview(o) {
+  const c = calc(o); const g = (l, n) => `<b>${l}:</b> <span class="${n < 0 ? '' : n > 0 ? 'neg' : ''}">${inr(n)}</span>`;
+  return `${g('Savings gap', c.savingsGap)} &nbsp;|&nbsp; ${g('Loan diversion', c.loanGap)} &nbsp;|&nbsp; ${g('Streenidhi gap', c.srGap)} + ${g('excess fees', c.fees)} &nbsp;|&nbsp; ${g('Unpaid insurance', c.ins)}<br><b>Total liability for this SHG: <span class="neg">${inr(c.total)}</span></b>`;
+}
+function editShg(id) {
+  const cur = id ? state.shgs.find(s => s.id === id) : null;
+  if (!cur && state.shgs.length >= TOTAL_SHG && !confirm(`The enquiry covers ${TOTAL_SHG} SHGs and ${state.shgs.length} are already listed. Add another?`)) return;
+  openForm({
+    title: cur ? 'Edit SHG – ' + cur.name : 'Add SHG',
+    fields: shgFields(), preview: shgPreview,
+    values: cur || {members: 0, feeRate: 2000, insuranceStatus: 'Pending', custPassbook: '', custResolution: '', custSeal: ''},
+    validate: o => state.shgs.some(s => s.id !== id && s.name.toLowerCase() === o.name.toLowerCase()) ? 'An SHG with this name already exists.' : '',
+    onSave: o => {
+      if (cur) Object.assign(cur, o, {sample: false}); else state.shgs.push(Object.assign({id: uid()}, o));
+      commit(); toast('SHG saved');
+    }
+  });
+}
+function renderShg() {
+  const q = $('#shgSearch').value.trim().toLowerCase();
+  const rows = state.shgs.map((s, i) => ({s, i, c: calc(s)})).filter(r => !q || (r.s.name + ' ' + r.s.acc).toLowerCase().includes(q));
+  const T = totals();
+  $('#shgCount').textContent = `· ${state.shgs.length} of ${TOTAL_SHG} listed · ${T.audited} audited`;
+  $('#sampleWarn').style.display = state.shgs.some(s => s.sample) ? '' : 'none';
+  const gap = n => `<span class="${n > 0 ? 'neg' : ''}">${inr(n)}</span>`;
+  const cust = s => [['Passbook', s.custPassbook], ['Res. Book', s.custResolution], ['Seal', s.custSeal]].map(([l, v]) => `<div>${l}: ${badge(v || 'not recorded', v === 'With RP' ? 'warn' : v === 'Seized' ? 'neu' : v ? 'ok' : 'neu')}</div>`).join('');
+  let h = `<thead><tr><th>#</th><th>SHG / A/c / Members</th><th class="n">Savings Collected</th><th class="n">Bank CBS</th><th class="n">Savings Gap</th><th class="n">Loan Sanctioned</th><th class="n">Member Receipt</th><th class="n">Loan Diversion</th><th class="n">Streenidhi Disbursed</th><th class="n">Remitted</th><th class="n">SR Gap + Excess Fees</th><th>Insurance</th><th>Custody</th><th class="n">Total Liability</th><th>Audited</th><th>Actions</th></tr></thead><tbody>`;
+  if (!rows.length) h += `<tr><td colspan="16" class="note">No SHGs match. Use “+ Add SHG”.</td></tr>`;
+  rows.forEach(({s, i, c}) => {
+    h += `<tr><td>${i + 1}</td><td><b>${esc(s.name)}</b> ${s.sample ? badge('SAMPLE', 'sample') : ''}<div class="note">A/c ${esc(s.acc) || '—'} · ${esc(s.members)} members</div>${s.remarks ? `<div class="note">${esc(s.remarks)}</div>` : ''}</td>
+      <td class="n">${inr(s.savingsCollected)}</td><td class="n">${inr(s.cbsBalance)}</td><td class="n">${gap(c.savingsGap)}</td>
+      <td class="n">${inr(s.loanSanctioned)}</td><td class="n">${inr(s.memberReceipt)}</td><td class="n">${gap(c.loanGap)}</td>
+      <td class="n">${inr(s.srDisbursed)}</td><td class="n">${inr(s.srRemitted)}</td><td class="n">${gap(c.srShort)} + ${gap(c.fees)}</td>
+      <td>${badge(s.insuranceStatus, INS_CLEAR.includes(s.insuranceStatus) ? 'ok' : 'bad')}<div class="n note">${INS_CLEAR.includes(s.insuranceStatus) ? '' : inr(s.insuranceAmount)}</div></td>
+      <td>${cust(s)}</td><td class="n"><b class="${c.total > 0 ? 'neg' : ''}">${inr(c.total)}</b></td>
+      <td><input type="checkbox" data-act="shg-audit" data-id="${s.id}" ${s.audited ? 'checked' : ''} aria-label="Audited"></td>
+      <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm sec" data-act="shg-edit" data-id="${s.id}">Edit</button><button class="btn sm red" data-act="shg-del" data-id="${s.id}">Del</button></div></td></tr>`;
+  });
+  h += `</tbody><tfoot><tr><td colspan="4">TOTAL (all ${state.shgs.length} listed)</td><td class="n">${inr(T.sav)}</td><td colspan="2"></td><td class="n">${inr(T.loan)}</td><td colspan="2"></td><td class="n">${inr(T.sr)}</td><td class="n">${inr(T.ins)}</td><td></td><td class="n">${inr(T.grand)}</td><td colspan="2"></td></tr></tfoot>`;
+  $('#shgTbl').innerHTML = h;
+}
+
+/* =====================  Voucher module  ===================== */
+function editV(id) {
+  const cur = id ? state.vouchers.find(v => v.id === id) : null;
+  openForm({
+    title: cur ? 'Edit withdrawal record' : 'Log suspicious withdrawal',
+    fields: [
+      {k: 'date', l: 'Date', t: 'date', req: 1}, {k: 'shg', l: 'SHG Name', t: 'select', o: shgOptions(cur && cur.shg), span: 2}, {k: 'amount', l: 'Amount (₹)', t: 'number', req: 1},
+      {k: 'resNo', l: 'Resolution No.'}, {k: 'voucherNo', l: 'Voucher / Cheque No.'}, {k: 'mode', l: 'Cash vs Direct Member Transfer', t: 'select', o: MODE}, {k: 'officer', l: 'Bank Officer Involved'},
+      {k: 'resMatch', l: 'Resolution Book Match', t: 'select', o: RES_MATCH}, {k: 'sigStatus', l: 'Leader Signature Status', t: 'select', o: SIG, span: 2},
+      {k: 'observation', l: 'Audit Observation', t: 'textarea', span: 4, rows: 4}
+    ],
+    values: cur || {date: todayISO(), resMatch: 'Pending', sigStatus: 'Pending', mode: 'Cash'},
+    onSave: o => { if (cur) Object.assign(cur, o, {sample: false}); else state.vouchers.push(Object.assign({id: uid()}, o)); commit(); toast('Withdrawal record saved'); }
+  });
+}
+function renderV() {
+  const S = vStats();
+  $('#vSummary').innerHTML = [`${S.n} withdrawals · ${inr(S.amt)}`, `${S.flagged} flagged · ${inr(S.flaggedAmt)}`, `${S.pending} with verification pending`].map((t, i) => badge(t, i === 1 && S.flagged ? 'bad' : 'neu')).join('');
+  const rm = {Yes: 'ok', No: 'bad', Tampered: 'bad', Pending: 'neu'}, sg = {'Verified Genuine': 'ok', 'Signed Blank': 'bad', 'Suspected Forgery': 'bad', Pending: 'neu'};
+  const sorted = [...state.vouchers].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  let h = `<thead><tr><th>Date</th><th>SHG</th><th>Res. No.</th><th>Voucher / Cheque</th><th class="n">Amount</th><th>Resolution Book</th><th>Leader Signature</th><th>Mode</th><th>Bank Officer</th><th>Audit Observation</th><th>Actions</th></tr></thead><tbody>`;
+  if (!sorted.length) h += `<tr><td colspan="11" class="note">No withdrawals logged yet.</td></tr>`;
+  sorted.forEach(v => {
+    h += `<tr class="${vFlag(v) ? 'flag' : ''}"><td>${fmtDate(v.date)}</td><td>${esc(v.shg) || '—'} ${v.sample ? badge('SAMPLE', 'sample') : ''}</td><td>${esc(v.resNo) || '—'}</td><td>${esc(v.voucherNo) || '—'}</td><td class="n"><b>${inr(v.amount)}</b></td>
+      <td>${badge(v.resMatch, rm[v.resMatch] || 'neu')}</td><td>${badge(v.sigStatus, sg[v.sigStatus] || 'neu')}</td><td>${esc(v.mode)}</td><td>${esc(v.officer) || '—'}</td><td style="min-width:220px">${nl2br(v.observation)}</td>
+      <td><div class="row" style="flex-wrap:nowrap"><button class="btn sm sec" data-act="v-edit" data-id="${v.id}">Edit</button><button class="btn sm red" data-act="v-del" data-id="${v.id}">Del</button></div></td></tr>`;
+  });
+  $('#vTbl').innerHTML = h + '</tbody>';
+}
+
+/* =====================  Deposition module  ===================== */
+function editD(id) {
+  const cur = id ? state.deps.find(d => d.id === id) : null;
+  openForm({
+    title: cur ? 'Edit deposition' : 'Record deposition / statement',
+    fields: [
+      {k: 'date', l: 'Date of statement', t: 'date', req: 1}, {k: 'category', l: 'Category of deponent', t: 'select', o: CATS, span: 2}, {k: 'shg', l: 'SHG concerned', t: 'select', o: shgOptions(cur && cur.shg)},
+      {k: 'name', l: 'Name of deponent', req: 1, span: 2, list: 'dlNames'}, {k: 'designation', l: 'Designation / role / address', span: 2},
+      {k: 'statement', l: 'Statement (summary in the deponent’s own words)', t: 'textarea', span: 4, rows: 6, req: 1},
+      {t: 'section', l: 'Specific points recorded'},
+      {k: 'repudiates', l: 'Repudiates 27-11-2026 unsigned compromise letter', t: 'checkbox', span: 2}, {k: 'lateCalls', l: 'Reported late-night cash calls', t: 'checkbox', span: 2},
+      {k: 'threats', l: 'Reported threats / retaliatory cases', t: 'checkbox', span: 2}, {k: 'evidence', l: 'Physical evidence / receipts attached', t: 'checkbox', span: 2},
+      {k: 'docs', l: 'Description of documents / receipts attached', span: 4}, {k: 'recordedBy', l: 'Recorded by (Committee member)', span: 2}
+    ],
+    values: cur || {date: todayISO(), category: 'Complainant'},
+    onSave: o => { if (cur) Object.assign(cur, o); else state.deps.push(Object.assign({id: uid()}, o)); commit(); toast('Deposition saved'); }
+  });
+}
+function renderD() {
+  const f = $('#depFilter'); const cv = f.value;
+  f.innerHTML = '<option value="">All categories</option>' + CATS.map(c => `<option ${c === cv ? 'selected' : ''}>${esc(c)}</option>`).join('');
+  const S = dStats();
+  $('#dSummary').innerHTML = [[`${S.n} statements`, 'neu'], [`${S.repud} repudiate compromise letter`, S.repud ? 'warn' : 'neu'], [`${S.calls} report late-night cash calls`, S.calls ? 'warn' : 'neu'], [`${S.threats} report threats / retaliation`, S.threats ? 'bad' : 'neu'], [`${S.evid} with evidence attached`, 'ok']].map(x => badge(x[0], x[1])).join('');
+  const list = state.deps.filter(d => !f.value || d.category === f.value).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  $('#depList').innerHTML = list.length ? list.map(d => `<article class="dep">
+    <div class="row sb"><div><b>${esc(d.name)}</b> <span class="note">· ${esc(d.category)}${d.designation ? ' · ' + esc(d.designation) : ''}</span></div><div class="note">${fmtDate(d.date)}${d.shg ? ' · ' + esc(d.shg) : ''}</div></div>
+    <p>${esc(d.statement)}</p>
+    <div class="chips" style="margin-top:8px">${d.repudiates ? badge('Repudiates 27-11-2026 compromise letter', 'warn') : ''}${d.lateCalls ? badge('Late-night cash calls', 'warn') : ''}${d.threats ? badge('Threats / retaliatory cases', 'bad') : ''}${d.evidence ? badge('Evidence attached', 'ok') : ''}</div>
+    ${d.docs ? `<div class="note" style="margin-top:6px">Documents: ${esc(d.docs)}</div>` : ''}
+    <div class="row sb" style="margin-top:8px"><span class="note">${d.recordedBy ? 'Recorded by ' + esc(d.recordedBy) : ''}</span><div class="row"><button class="btn sm sec" data-act="d-edit" data-id="${d.id}">Edit</button><button class="btn sm red" data-act="d-del" data-id="${d.id}">Delete</button></div></div></article>`).join('') : '<p class="note">No statements recorded yet. Use “+ Record statement”.</p>';
+}
+
+/* =====================  Matrix (report) edit  =====================  */
+function editM(id) {
+  const cur = id ? state.matrix.find(m => m.id === id) : null;
+  openForm({
+    title: cur ? 'Edit responsibility entry' : 'Add person to responsibility matrix',
+    fields: [{k: 'person', l: 'Person', req: 1, span: 2, list: 'dlNames'}, {k: 'role', l: 'Role / designation', span: 2},
+      {k: 'basis', l: 'Basis of responsibility (evidence references)', t: 'textarea', span: 4, rows: 4},
+      {k: 'amount', l: 'Amount attributed (₹)', t: 'number', span: 2}, {k: 'status', l: 'Committee finding', t: 'select', o: RESP, span: 2},
+      {k: 'remarks', l: 'Remarks', t: 'textarea', span: 4}],
+    values: cur || {status: 'Under examination'},
+    onSave: o => { if (cur) Object.assign(cur, o); else state.matrix.push(Object.assign({id: uid()}, o)); commit(); }
+  });
+}
+function evidenceFor(m) {
+  const toks = String(m.person).toLowerCase().replace(/[^a-z\s]/g, ' ').split(/\s+/).filter(t => t.length > 3 && !['smt', 'sri', 'group', 'leaders', 'shgwise'].includes(t));
+  const hit = s => toks.some(t => String(s || '').toLowerCase().includes(t));
+  return {deps: state.deps.filter(d => hit(d.name) || (m.matchCat && d.category === m.matchCat)).length, vch: state.vouchers.filter(v => hit(v.officer)).length};
+}
+
+/* =====================  Dashboard  =====================  */
+let chart = null;
+function renderDash() {
+  const T = totals();
+  const k = (cls, l, v, s) => `<div class="kpi ${cls}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+  const cp = n => compact(n) || '&nbsp;';
+  $('#kpis').innerHTML =
+    k('k1', 'Total SHGs Audited', `${T.audited} <span style="font-size:1rem;font-weight:600">/ ${TOTAL_SHG}</span>`, `${state.shgs.length} listed in tracker`) +
+    k('k1', 'Total Savings Discrepancy', inr(T.sav), cp(T.sav)) +
+    k('k2', 'Total Bank Loan Diversion', inr(T.loan), cp(T.loan)) +
+    k('k3', 'Streenidhi Excess / Misappropriation', inr(T.sr), cp(T.sr)) +
+    k('k4', 'Unpaid Insurance Claims', inr(T.ins), cp(T.ins)) +
+    k('grand', 'Grand Total Misappropriated Funds', inr(T.grand), cp(T.grand) + ' <span title="As computed from entered figures; subject to Committee findings">· computed</span>');
+  const pct = Math.round(T.audited / TOTAL_SHG * 100);
+  $('#progTxt').textContent = `${T.audited} of ${TOTAL_SHG} SHGs audited`; $('#progPct').textContent = pct + '%'; $('#progBar').style.width = pct + '%';
+  const V = vStats(), D = dStats();
+  $('#progNote').textContent = `${TOTAL_SHG - T.audited} SHGs remaining · ${D.n} statements recorded · ${V.n} withdrawals logged`;
+  const L = (cls, l, v, s) => k(cls, l, v, s);
+  $('#strip').innerHTML =
+    L('k5', 'Withdrawals flagged', `${V.flagged} <span style="font-size:1rem;font-weight:600">/ ${V.n}</span>`, inr(V.flaggedAmt) + ' at issue') +
+    L('k5', 'Passbook / book / seal items still with RP', String(T.rpCust), 'of ' + state.shgs.length * 3 + ' custody items') +
+    L('k5', 'Deponents reporting threats / retaliation', String(D.threats), `${D.repud} repudiate the compromise letter`) +
+    L('k5', 'Depositions with evidence attached', `${D.evid} <span style="font-size:1rem;font-weight:600">/ ${D.n}</span>`, `${D.calls} report late-night cash calls`);
+  renderChart(); tick();
+}
+function renderChart() {
+  const rows = state.shgs.map(s => ({s, c: calc(s)})).filter(r => r.c.total > 0);
+  const box = $('#chartBox'); if (chart) { chart.destroy(); chart = null; }
+  if (!rows.length) { box.style.height = 'auto'; box.innerHTML = '<p class="note">No discrepancies recorded yet.</p>'; return; }
+  const sets = [['Savings gap', 'sav', '#1e3a8a'], ['Loan diversion', 'loan', '#b45309'], ['Streenidhi + excess fees', 'sr', '#0f766e'], ['Unpaid insurance', 'ins', '#7c3aed']];
+  if (typeof Chart !== 'undefined') {
+    box.style.height = Math.max(240, rows.length * 38 + 90) + 'px'; box.innerHTML = '<canvas id="chartCv" aria-label="Stacked bar chart of discrepancies by SHG" role="img"></canvas>';
+    chart = new Chart($('#chartCv'), {type: 'bar', data: {labels: rows.map(r => r.s.name), datasets: sets.map(([l, k, c]) => ({label: l, data: rows.map(r => r.c[k]), backgroundColor: c}))},
+      options: {indexAxis: 'y', responsive: true, maintainAspectRatio: false, animation: false,
+        scales: {x: {stacked: true, ticks: {callback: v => v >= 1e5 ? (v / 1e5) + ' L' : v}, title: {display: true, text: 'Amount (₹; L = lakh)'}}, y: {stacked: true}},
+        plugins: {legend: {position: 'bottom'}, tooltip: {callbacks: {label: c => c.dataset.label + ': ' + inr(c.parsed.x)}}}}});
+  } else { /* offline fallback renderer */
+    box.style.height = 'auto'; const max = Math.max(...rows.map(r => r.c.total));
+    box.innerHTML = rows.map(r => `<div style="margin:6px 0"><div class="row sb"><b style="font-size:.85rem">${esc(r.s.name)}</b><span class="note">${inr(r.c.total)}</span></div><div style="display:flex;height:20px;background:#e5eaf1;border-radius:4px;overflow:hidden">${sets.map(([l, k, c]) => r.c[k] > 0 ? `<i title="${l}: ${inr(r.c[k])}" style="width:${r.c[k] / max * 100}%;background:${c}"></i>` : '').join('')}</div></div>`).join('') +
+      `<div class="chips" style="margin-top:8px">${sets.map(([l, , c]) => `<span class="note"><i style="display:inline-block;width:12px;height:12px;background:${c};vertical-align:-1px"></i> ${l}</span>`).join('')}</div>`;
+  }
+}
+function tick() {
+  const el = $('#countdown'); if (!el) return;
+  let ms = DEADLINE - new Date(); const over = ms < 0; ms = Math.abs(ms);
+  const d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), s = Math.floor(ms % 6e4 / 1e3);
+  el.className = 'cd' + (over || d < 7 ? ' urgent' : '');
+  el.innerHTML = [[d, 'Days'], [h, 'Hours'], [m, 'Mins'], [s, 'Secs']].map(([v, l]) => `<div><b>${String(v).padStart(2, '0')}</b><span>${l}</span></div>`).join('');
+  $('#cdNote').textContent = over ? 'The deadline has passed – ' + d + ' day(s) overdue.' : d < 7 ? 'Less than a week left – finalise the report.' : 'Time remaining to submit the final report to the ACLB.';
+}
+setInterval(tick, 1000);
+
+/* =====================  Report  =====================  */
+function renderTorEditor() {
+  $('#torEd').innerHTML = state.tor.map((t, i) => `<div style="display:grid;grid-template-columns:1fr 150px 1fr;gap:8px"><textarea class="inp" rows="2" data-tor="${i}" data-f="text" aria-label="ToR ${i + 1}">${esc(t.text)}</textarea><select class="inp" data-tor="${i}" data-f="status">${TOR_STATUS.map(s => `<option ${s === t.status ? 'selected' : ''}>${s}</option>`).join('')}</select><textarea class="inp" rows="2" data-tor="${i}" data-f="remark" placeholder="Remark / where addressed">${esc(t.remark)}</textarea></div>`).join('');
+}
+function syncMetaInputs() { $$('[data-meta]').forEach(e => { const v = state.meta[e.dataset.meta]; if (e.type === 'checkbox') e.checked = !!v; else e.value = v ?? ''; }); }
+function renderReport() {
+  const T = totals(), V = vStats(), D = dStats(), m = state.meta;
+  const nm = (n, blank) => n ? esc(n) : `<span style="color:#555">${blank}</span>`;
+  const shgs = state.shgs;
+  let n = 0; // line numbering
+  const tor = state.tor.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.text)}</td><td>${esc(t.status)}</td><td>${esc(t.remark)}</td></tr>`).join('');
+  const sum = [['Savings discrepancy (SHG books vs Bank CBS)', T.sav], ['Bank loan diversion (sanctioned vs actual member receipt)', T.loan], ['Streenidhi shortfall and excess fees collected', T.sr], ['Unpaid insurance claims', T.ins]]
+    .map(([l, v]) => `<tr><td>${++n}</td><td>${l}</td><td class="n">${inr(v)}</td></tr>`).join('');
+  const obs = [
+    `${T.audited} of ${TOTAL_SHG} SHGs have been audited; ${state.shgs.length} are listed in the tracker.`,
+    `${V.n} withdrawal(s) totalling ${inr(V.amt)} were scrutinised; ${V.flagged} (${inr(V.flaggedAmt)}) show an adverse resolution-book or signature finding and ${V.pending} remain pending verification.`,
+    `${D.n} statement(s) were recorded; ${D.repud} deponent(s) repudiate the compromise letter dated 27-11-2026, ${D.calls} report late-night cash calls, ${D.threats} report threats or retaliatory action, and ${D.evid} produced physical evidence or receipts.`,
+    `${T.rpCust} custody item(s) (passbook / resolution book / seal) are recorded as still with the RP.`
+  ].map(x => `<li>${x}</li>`).join('');
+  const sampleNote = state.shgs.some(s => s.sample) || state.vouchers.some(v => v.sample) ? `<p style="border:1px solid #000;padding:4px 8px"><b>Note:</b> This report still contains sample / illustrative entries. Remove or overwrite them before submission.</p>` : '';
+
+  const a1 = shgs.map((s, i) => { const c = calc(s); return `<tr><td>${i + 1}</td><td>${esc(s.name)}<br><small>A/c ${esc(s.acc) || '—'} · ${esc(s.members)} mbrs</small></td><td class="n">${inr(s.savingsCollected)}</td><td class="n">${inr(s.cbsBalance)}</td><td class="n">${inr(c.savingsGap)}</td><td class="n">${inr(s.loanSanctioned)}</td><td class="n">${inr(s.memberReceipt)}</td><td class="n">${inr(c.loanGap)}</td></tr>`; }).join('');
+  const a1b = shgs.map((s, i) => { const c = calc(s); return `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td class="n">${inr(s.srDisbursed)}</td><td class="n">${inr(s.srRemitted)}</td><td class="n">${inr(c.srShort)}</td><td class="n">${inr(c.fees)}</td><td>${esc(s.insuranceStatus)}${c.ins ? '<br>' + inr(c.ins) : ''}</td><td><small>PB: ${esc(s.custPassbook) || '—'}<br>RB: ${esc(s.custResolution) || '—'}<br>Seal: ${esc(s.custSeal) || '—'}</small></td><td class="n"><b>${inr(c.total)}</b></td></tr>`; }).join('');
+  const a2 = [...state.vouchers].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map((v, i) => `<tr><td>${i + 1}</td><td>${fmtDate(v.date)}</td><td>${esc(v.shg) || '—'}</td><td>Res. ${esc(v.resNo) || '—'}<br>Vch/Chq ${esc(v.voucherNo) || '—'}</td><td class="n">${inr(v.amount)}</td><td>${esc(v.resMatch)}</td><td>${esc(v.sigStatus)}</td><td>${esc(v.mode)}<br>${esc(v.officer)}</td><td>${nl2br(v.observation)}</td></tr>`).join('');
+  const a3 = [...state.deps].sort((a, b) => (a.date || '').localeCompare(b.date || '')).map((d, i) => {
+    const fl = [d.repudiates && 'Repudiates 27-11-2026 compromise letter', d.lateCalls && 'Late-night cash calls', d.threats && 'Threats / retaliatory cases', d.evidence && 'Evidence attached' + (d.docs ? ' (' + d.docs + ')' : '')].filter(Boolean);
+    return `<tr><td>${i + 1}</td><td>${fmtDate(d.date)}</td><td>${esc(d.name)}<br><small>${esc(d.category)}${d.designation ? ', ' + esc(d.designation) : ''}</small></td><td>${esc(d.shg) || '—'}</td><td>${nl2br(d.statement)}${fl.length ? '<br><small><b>Points:</b> ' + fl.map(esc).join('; ') + '</small>' : ''}</td></tr>`; }).join('');
+  const a4 = state.matrix.map((r, i) => { const e = evidenceFor(r); return `<tr><td>${i + 1}</td><td><b>${esc(r.person)}</b><br><small>${esc(r.role)}</small></td><td>${nl2br(r.basis) || '<small>To be recorded by the Committee</small>'}</td><td>${e.deps} statement(s)<br>${e.vch} voucher(s)</td><td class="n">${r.amount ? inr(r.amount) : '—'}</td><td>${esc(r.status)}${r.remarks ? '<br><small>' + nl2br(r.remarks) + '</small>' : ''}</td></tr>`; }).join('');
+  const attributed = state.matrix.reduce((a, r) => a + nn0(r.amount), 0);
+  const sigs = [['n_pd', 'Project Director, MEPMA', 'Khammam'], ['n_ldm', 'Lead District Manager', 'Khammam'], ['n_rm', 'Regional Manager, Streenidhi', ''], ['n_lfa', 'Local Fund Auditor', '']]
+    .map(([k, t, p]) => `<div><div style="height:26px"></div>${m[k] ? '<b>' + esc(m[k]) + '</b><br>' : ''}${t}<br>${p}</div>`).join('');
+
+  $('#reportSheet').innerHTML = `
+  <div class="rh">${m.draft ? '<div class="draft">DRAFT – SUBJECT TO COMMITTEE APPROVAL</div>' : ''}
+    <div class="g" style="margin-top:6px">GOVERNMENT OF TELANGANA</div>
+    <div class="o">District Level Enquiry Committee, Khammam District</div>
+    <div>(Constituted under ACLB Proceedings No. OSD/129/2026)</div><div class="l"></div></div>
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div>Ref: ACLB Proc. No. OSD/129/2026<br>Prajavani ID: DKHAM07122600072</div><div style="text-align:right">Date: ${fmtDate(m.reportDate)}<br>Place: ${esc(m.place)}</div></div>
+  <p style="margin-top:12px"><b>To</b><br>The Additional Collector (Local Bodies),<br>Khammam.</p>
+  <p><b>Sir / Madam,</b></p>
+  <p><b>Sub:</b> Complaint regarding Dhanalakshmi SLF (17th Division, Srinivas Nagar, Khammam) – District Level Enquiry and Forensic Audit of 26 SHGs – Final Enquiry Report submitted – Reg.</p>
+  <p><b>Ref:</b> 1. ACLB Proceedings No. OSD/129/2026.<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2. Prajavani Grievance ID DKHAM07122600072.</p>
+  <div class="l" style="border-top:1px solid #000;margin:6px 0"></div>
+  ${sampleNote}
+  <h3>1. Background</h3><p>${nl2br(m.background)}</p>
+  <h3>2. Procedure adopted</h3><p>The Committee carried out a three-way reconciliation for each SHG, comparing (i) the savings, loan and Streenidhi records of the SHG, (ii) the balances and transactions in the Bank CBS, and (iii) the amounts actually received by members as confirmed by them. Withdrawal vouchers and cheques were compared with the entries and signatures in the Resolution Books, custody of the SHG records was verified, and statements were recorded from the complainants, group leaders, the Resource Person, the Community Organizer and the Bank Officer.</p>
+  <h3>3. Compliance with Terms of Reference</h3>
+  <table class="rtbl"><thead><tr><th style="width:6%">Sl.</th><th>Term of Reference</th><th style="width:15%">Status</th><th style="width:25%">Remarks</th></tr></thead><tbody>${tor}</tbody></table>
+  <h3>4. Summary of findings</h3>
+  <table class="rtbl"><thead><tr><th style="width:6%">Sl.</th><th>Head</th><th style="width:25%">Amount (₹)</th></tr></thead><tbody>${sum}</tbody>
+   <tfoot><tr><td></td><td>GRAND TOTAL (as computed from SHG-wise figures in Annexure I)</td><td class="n">${inr(T.grand)}</td></tr></tfoot></table>
+  <p>Rupees ${words(T.grand)} only. These figures are the amounts computed from the records examined and are subject to the Committee's final findings; withdrawals in Annexure II are evidence and are not added separately.</p>
+  <h3>5. Observations</h3><ul style="margin:4px 0 4px 20px">${obs}</ul>
+  <h3>6. Recommendations</h3><p>${nl2br(m.recommendations)}</p>
+  <p style="margin-top:12px">Annexures I to IV are enclosed.</p>
+  <p style="text-align:right">Yours faithfully,</p>
+  <div class="sigs">${sigs}</div>
+
+  <div class="annex"><h3>Annexure I-A · SHG-wise reconciliation – Savings and Bank Loan</h3>
+  <table class="rtbl"><thead><tr><th>Sl.</th><th>SHG</th><th>Savings collected</th><th>Bank CBS balance</th><th>Savings gap</th><th>Loan sanctioned</th><th>Actual member receipt</th><th>Loan diversion</th></tr></thead><tbody>${a1 || '<tr><td colspan="8">No SHGs entered.</td></tr>'}</tbody>
+  <tfoot><tr><td colspan="4">Total shortfall</td><td class="n">${inr(T.sav)}</td><td colspan="2"></td><td class="n">${inr(T.loan)}</td></tr></tfoot></table>
+  <h3>Annexure I-B · SHG-wise liability – Streenidhi, Insurance, Custody and Total</h3>
+  <table class="rtbl"><thead><tr><th>Sl.</th><th>SHG</th><th>Streenidhi disbursed</th><th>Remitted to members</th><th>Shortfall</th><th>Excess fees</th><th>Insurance</th><th>Custody</th><th>Total liability</th></tr></thead><tbody>${a1b || '<tr><td colspan="9">No SHGs entered.</td></tr>'}</tbody>
+  <tfoot><tr><td colspan="8">GRAND TOTAL</td><td class="n">${inr(T.grand)}</td></tr></tfoot></table>
+  <p><small>PB = Passbook, RB = Resolution Book. Gap = records minus bank / member confirmation; only shortfalls are totalled.</small></p></div>
+
+  <div class="annex"><h3>Annexure II · Bank voucher and signature verification</h3>
+  <table class="rtbl"><thead><tr><th>Sl.</th><th>Date</th><th>SHG</th><th>Reference</th><th>Amount</th><th>Res. Book match</th><th>Leader signature</th><th>Mode / Bank Officer</th><th>Audit observation</th></tr></thead><tbody>${a2 || '<tr><td colspan="9">No withdrawals logged.</td></tr>'}</tbody>
+  <tfoot><tr><td colspan="4">Total scrutinised</td><td class="n">${inr(V.amt)}</td><td colspan="4">Adverse findings: ${V.flagged} (${inr(V.flaggedAmt)})</td></tr></tfoot></table></div>
+
+  <div class="annex"><h3>Annexure III · Statements of witnesses and stakeholders</h3>
+  <table class="rtbl"><thead><tr><th>Sl.</th><th>Date</th><th>Deponent</th><th>SHG</th><th>Statement</th></tr></thead><tbody>${a3 || '<tr><td colspan="5">No statements recorded.</td></tr>'}</tbody></table></div>
+
+  <div class="annex"><h3>Annexure IV · Person-wise responsibility matrix</h3>
+  <table class="rtbl"><thead><tr><th>Sl.</th><th>Person / role</th><th>Basis of responsibility</th><th>Linked evidence</th><th>Amount attributed</th><th>Committee finding</th></tr></thead><tbody>${a4 || '<tr><td colspan="6">No entries.</td></tr>'}</tbody>
+  <tfoot><tr><td colspan="4">Total attributed (amounts may overlap between persons)</td><td class="n">${inr(attributed)}</td><td></td></tr></tfoot></table>
+  <p><small>“Linked evidence” counts statements by or in the category of the person and vouchers naming the person as Bank Officer. It is a pointer for the Committee, not a finding.</small></p>
+  <div class="sigs">${sigs}</div></div>`;
+}
+function matrixControls() { /* on-screen editor for Annexure IV, shown under the report */
+  const el = $('#matrixEd'); if (!el) return;
+  el.innerHTML = `<div class="row sb"><h2 style="margin:0">Person-wise responsibility matrix (Annexure IV)</h2><button class="btn" id="btnAddM">+ Add person</button></div>
+   <div class="tw" style="margin-top:8px"><table class="tbl"><thead><tr><th>Person / role</th><th>Basis</th><th class="n">Amount attributed</th><th>Finding</th><th>Linked evidence</th><th>Actions</th></tr></thead><tbody>${state.matrix.map(r => { const e = evidenceFor(r); return `<tr><td><b>${esc(r.person)}</b><div class="note">${esc(r.role)}</div></td><td>${nl2br(r.basis) || '<span class="note">—</span>'}</td><td class="n">${inr(r.amount)}</td><td>${badge(r.status, r.status === 'Responsibility fixed' ? 'bad' : r.status === 'Not established' ? 'ok' : 'warn')}</td><td class="note">${e.deps} statement(s), ${e.vch} voucher(s)</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn sm sec" data-act="m-edit" data-id="${r.id}">Edit</button><button class="btn sm red" data-act="m-del" data-id="${r.id}">Del</button></div></td></tr>`; }).join('')}</tbody></table></div>`;
+}
+
+/* =====================  Exports  =====================  */
+function csvText() {
+  const q = c => { if (c == null) return ''; let s = String(c); if (typeof c === 'string' && /^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const out = []; const sec = (t, head, rows) => { out.push([t]); out.push(head); rows.forEach(r => out.push(r)); out.push([]); };
+  const T = totals();
+  sec('SUMMARY – ACLB Proc. No. OSD/129/2026 · Prajavani DKHAM07122600072', ['Head', 'Amount (INR)'], [['SHGs audited', T.audited + ' of ' + TOTAL_SHG], ['Savings discrepancy', T.sav], ['Bank loan diversion', T.loan], ['Streenidhi shortfall + excess fees', T.sr], ['Unpaid insurance claims', T.ins], ['GRAND TOTAL', T.grand]]);
+  sec('SHG RECONCILIATION', ['Sl', 'SHG', 'Bank A/c', 'Members', 'Savings collected', 'Bank CBS balance', 'Savings gap', 'Loan sanctioned', 'Member receipt', 'Loan diversion', 'Streenidhi disbursed', 'Remitted to members', 'Streenidhi shortfall', 'Excess-fee members', 'Fee per member', 'Excess fees', 'Insurance status', 'Insurance claim', 'Unpaid insurance', 'Passbook', 'Resolution book', 'Seal', 'Total liability', 'Audited', 'Sample entry', 'Remarks'],
+    state.shgs.map((s, i) => { const c = calc(s); return [i + 1, s.name, s.acc, s.members, s.savingsCollected, s.cbsBalance, c.savingsGap, s.loanSanctioned, s.memberReceipt, c.loanGap, s.srDisbursed, s.srRemitted, c.srShort, s.feeMembers, s.feeRate, c.fees, s.insuranceStatus, s.insuranceAmount, c.ins, s.custPassbook, s.custResolution, s.custSeal, c.total, s.audited ? 'Yes' : 'No', s.sample ? 'Yes' : 'No', s.remarks]; }));
+  sec('VOUCHER & SIGNATURE LOG', ['Date', 'SHG', 'Resolution No.', 'Voucher/Cheque No.', 'Amount', 'Resolution book match', 'Leader signature', 'Cash / transfer', 'Bank officer', 'Flagged', 'Observation'],
+    state.vouchers.map(v => [fmtDate(v.date), v.shg, v.resNo, v.voucherNo, v.amount, v.resMatch, v.sigStatus, v.mode, v.officer, vFlag(v) ? 'Yes' : 'No', v.observation]));
+  sec('DEPOSITIONS', ['Date', 'Name', 'Category', 'Designation', 'SHG', 'Repudiates 27-11-2026 letter', 'Late-night cash calls', 'Threats/retaliation', 'Evidence attached', 'Documents', 'Recorded by', 'Statement'],
+    state.deps.map(d => [fmtDate(d.date), d.name, d.category, d.designation, d.shg, d.repudiates ? 'Yes' : 'No', d.lateCalls ? 'Yes' : 'No', d.threats ? 'Yes' : 'No', d.evidence ? 'Yes' : 'No', d.docs, d.recordedBy, d.statement]));
+  sec('RESPONSIBILITY MATRIX', ['Person', 'Role', 'Basis', 'Amount attributed', 'Finding', 'Remarks'], state.matrix.map(r => [r.person, r.role, r.basis, r.amount, r.status, r.remarks]));
+  return '﻿' + out.map(r => r.map(q).join(',')).join('\r\n');
+}
+const stamp = () => todayISO().replace(/-/g, '');
+function printReport() { activate('report'); renderReport(); setTimeout(() => window.print(), 100); }
+
+/* =====================  events  =====================  */
+function activate(id) {
+  $$('.tab').forEach(t => { const on = t.dataset.tab === id; t.classList.toggle('active', on); t.setAttribute('aria-selected', on); });
+  $$('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + id));
+  if (id === 'dash' && chart) chart.resize();
+  history.replaceState(null, '', '#' + id); window.scrollTo(0, 0);
+}
+$$('.tab').forEach(t => t.onclick = () => activate(t.dataset.tab));
+$('#btnAddShg').onclick = () => editShg();
+$('#btnAddV').onclick = () => editV();
+$('#btnAddD').onclick = () => editD();
+$('#shgSearch').oninput = renderShg;
+$('#depFilter').onchange = renderD;
+$('#btnSeed').onclick = () => {
+  let added = 0; while (state.shgs.length < TOTAL_SHG) { const n = state.shgs.length + 1; state.shgs.push({id: uid(), name: `SHG ${n} (name to be entered)`, acc: '', members: 0, savingsCollected: 0, cbsBalance: 0, loanSanctioned: 0, memberReceipt: 0, srDisbursed: 0, srRemitted: 0, feeMembers: 0, feeRate: 2000, insuranceStatus: 'N/A', insuranceAmount: 0, custPassbook: '', custResolution: '', custSeal: '', audited: false, remarks: ''}); added++; }
+  commit(); toast(added ? `${added} blank slot(s) added` : 'Already 26 or more SHGs listed');
+};
+$('#btnClearSample').onclick = () => {
+  const n = state.shgs.filter(s => s.sample).length + state.vouchers.filter(v => v.sample).length;
+  if (!n) return toast('No sample entries present');
+  if (confirm(`Remove ${n} sample entr${n > 1 ? 'ies' : 'y'} (SHGs and vouchers)?`)) { state.shgs = state.shgs.filter(s => !s.sample); state.vouchers = state.vouchers.filter(v => !v.sample); commit(); }
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.type === 'checkbox') return; const id = b.dataset.id, a = b.dataset.act;
+  const del = (k, label) => { if (confirm('Delete this ' + label + '? This cannot be undone.')) { state[k] = state[k].filter(x => x.id !== id); commit(); } };
+  if (a === 'shg-edit') editShg(id); else if (a === 'shg-del') del('shgs', 'SHG');
+  else if (a === 'v-edit') editV(id); else if (a === 'v-del') del('vouchers', 'withdrawal record');
+  else if (a === 'd-edit') editD(id); else if (a === 'd-del') del('deps', 'deposition');
+  else if (a === 'm-edit') editM(id); else if (a === 'm-del') del('matrix', 'entry');
+});
+document.addEventListener('change', e => { const b = e.target; if (b.dataset && b.dataset.act === 'shg-audit') { const s = state.shgs.find(x => x.id === b.dataset.id); if (s) { s.audited = b.checked; commit(); } } });
+document.addEventListener('click', e => { if (e.target.id === 'btnAddM') editM(); });
+$$('[data-meta]').forEach(e => e.addEventListener('input', () => { state.meta[e.dataset.meta] = e.type === 'checkbox' ? e.checked : e.value; save(); renderReport(); }));
+$('#torEd').addEventListener('input', e => { const t = e.target; if (t.dataset.tor == null) return; state.tor[+t.dataset.tor][t.dataset.f] = t.value; save(); renderReport(); });
+$('#btnCsv').onclick = () => { download(`Khammam_DSLF_Enquiry_${stamp()}.csv`, csvText(), 'text/csv;charset=utf-8'); toast('CSV exported – open in Excel'); };
+$('#btnJson').onclick = () => { download(`Khammam_DSLF_Enquiry_Backup_${stamp()}.json`, JSON.stringify({app: 'khammam-dslf-enquiry', exportedAt: new Date().toISOString(), state}, null, 2), 'application/json'); toast('Backup saved'); };
+$('#btnRestore').onclick = () => $('#fileRestore').click();
+$('#fileRestore').onchange = e => {
+  const f = e.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => {
+    try {
+      const j = JSON.parse(r.result); const s = j && j.state ? j.state : j;
+      if (!s || !Array.isArray(s.shgs)) throw new Error('not a backup file');
+      if (!confirm(`Replace all current data with this backup (${s.shgs.length} SHGs, ${(s.vouchers || []).length} vouchers, ${(s.deps || []).length} statements)?`)) return;
+      state = normalise(s); save(); syncMetaInputs(); renderTorEditor(); renderAll(); toast('Backup restored');
+    } catch (err) { toast('Could not read that file – is it a Backup JSON from this app?'); }
+  }; r.readAsText(f); e.target.value = '';
+};
+$('#btnPrint').onclick = printReport;
+window.addEventListener('beforeprint', () => renderReport());
+
+/* =====================  init  =====================  */
+function renderAll() { renderDash(); renderShg(); renderV(); renderD(); renderReport(); matrixControls(); }
+(function init() {
+  // matrix editor container sits under the report generator card
+  const c = document.createElement('div'); c.className = 'card no-print'; c.id = 'matrixEd'; c.style.marginBottom = '12px';
+  $('#tab-report').insertBefore(c, $('#reportSheet'));
+  syncMetaInputs(); renderTorEditor(); renderAll();
+  const h = location.hash.slice(1); if (['dash', 'shg', 'vch', 'dep', 'report'].includes(h)) activate(h);
+})();
+</script>
+</body>
+</html>
